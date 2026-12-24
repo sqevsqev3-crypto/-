@@ -1228,36 +1228,33 @@ public final class CustomForgePlugin extends JavaPlugin implements Listener, Com
 
     private void deliverProcessedDrops(Player player, Block block, ItemStack tool,
                                        boolean smelt, boolean magnet, boolean doubleOre) {
-        CollectionDrops:
-        {
-            List<ItemStack> drops = new ArrayList<>(block.getDrops(tool, player));
-            if (drops.isEmpty()) break CollectionDrops;
+        List<ItemStack> drops = new ArrayList<>(block.getDrops(tool, player));
+        if (drops.isEmpty()) return;
 
-            boolean doubled = doubleOre && isOreBlock(block.getType())
-                    && ThreadLocalRandom.current().nextDouble() < 0.10;
-            if (doubled) {
-                player.sendActionBar(plainBold("[황금 곡괭이!] 광석 드롭 2배!", NamedTextColor.GOLD));
+        boolean doubled = doubleOre && isOreBlock(block.getType())
+                && ThreadLocalRandom.current().nextDouble() < 0.10;
+        if (doubled) {
+            player.sendActionBar(plainBold("[황금 곡괭이!] 광석 드롭 2배!", NamedTextColor.GOLD));
+        }
+
+        for (ItemStack raw : drops) {
+            ItemStack out = raw.clone();
+            if (smelt) {
+                Material smelted = smeltMap.get(out.getType());
+                if (smelted != null) {
+                    out.setType(smelted);
+                }
             }
-
-            for (ItemStack raw : drops) {
-                ItemStack out = raw.clone();
-                if (smelt) {
-                    Material smelted = smeltMap.get(out.getType());
-                    if (smelted != null) {
-                        out.setType(smelted);
-                    }
+            if (doubled) {
+                out.setAmount(Math.min(out.getMaxStackSize(), out.getAmount() * 2));
+            }
+            if (magnet) {
+                Map<Integer, ItemStack> left = player.getInventory().addItem(out);
+                for (ItemStack drop : left.values()) {
+                    player.getWorld().dropItemNaturally(player.getLocation(), drop);
                 }
-                if (doubled) {
-                    out.setAmount(Math.min(out.getMaxStackSize(), out.getAmount() * 2));
-                }
-                if (magnet) {
-                    Map<Integer, ItemStack> left = player.getInventory().addItem(out);
-                    for (ItemStack drop : left.values()) {
-                        player.getWorld().dropItemNaturally(player.getLocation(), drop);
-                    }
-                } else {
-                    block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), out);
-                }
+            } else {
+                block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), out);
             }
         }
     }
@@ -1505,7 +1502,7 @@ public final class CustomForgePlugin extends JavaPlugin implements Listener, Com
                     player.setHealth(Math.min(maxHp, 4.0));
                     player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 80, 1));
                     player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 25, 0.5, 0.7, 0.5, 0.2);
-                    player.playSound(player.getLocation(), Sound.ENTITY_TOTEM_USE, 0.8f, 1.2f);
+                    player.playSound(player.getLocation(), Sound.ITEM_TOTEM_USE, 0.8f, 1.2f);
                     player.sendMessage(Component.text("[불굴의 생존!] ", NamedTextColor.GOLD, TextDecoration.BOLD)
                             .append(plain("전설 각인이 치명상을 막아냈습니다! (재사용 대기: 5분)", NamedTextColor.YELLOW)));
                 }
@@ -2925,4 +2922,3 @@ public final class CustomForgePlugin extends JavaPlugin implements Listener, Com
         }
     }
 }
-
