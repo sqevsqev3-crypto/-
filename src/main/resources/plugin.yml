@@ -1,0 +1,41 @@
+name: CustomForge
+version: '1.0.0'
+main: com.example.customforge.CustomForgePlugin
+api-version: '26.3'
+description: 'CustomForge enhancement, imprint gacha, and vanilla enchant blocker for Paper 26.3'
+authors:
+  - ExampleAuthor
+softdepend:
+  - Vault
+  - VaultUnlocked
+  - Essentials
+  - MegaFish
+
+commands:
+  forge:
+    description: '대장간 열기'
+    usage: '/대장간'
+    aliases:
+      - '대장간'
+    permission: customforge.use
+  forgenpc:
+    description: 'OP 대장장이 NPC 관리'
+    usage: '/대장간npc <소환|제거>'
+    aliases:
+      - '대장간npc'
+    permission: customforge.admin
+  forgeadmin:
+    description: 'OP 대장간 관리 및 테스트'
+    usage: '/대장간관리 <리로드|뽑기권지급|방지권지급|강화설정>'
+    aliases:
+      - '대장간관리'
+    permission: customforge.admin
+
+permissions:
+  customforge.use:
+    description: '대장간 이용 권한'
+    default: true
+  customforge.admin:
+    description: 'OP 대장간 관리 권한'
+    default: op
+
